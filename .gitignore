@@ -1,4 +1,3 @@
-# .NET build & cache artifacts
 [Bb]in/
 [Oo]bj/
 *.user
@@ -6,15 +5,11 @@
 *.userosfs
 *.sln.docstates
 .vs/
-
-# Local SQLite database & WAL/SHM journals
 *.db
 *.db-shm
 *.db-wal
 *.sqlite
 *.sqlite3
-
-# Application logs & OS noise
 logs/
 *.log
 Thumbs.db
