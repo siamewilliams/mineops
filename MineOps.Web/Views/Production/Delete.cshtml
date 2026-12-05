@@ -1,0 +1,15 @@
+@model ProductionRecord
+@{
+    ViewData["Title"] = "Archive production record";
+}
+<div class="card" style="max-width:620px">
+    <div class="card-header text-danger">Confirm archive</div>
+    <div class="card-body">
+        <p>Archive the production record of <strong>@Model.Tonnes.ToString("N1") tonnes</strong> from @Model.Date.ToString("dd MMM yyyy")?</p>
+        <p class="text-muted">The record will be retained for audit and synced to HQ as a deletion.</p>
+        <form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger"><svg class="icon"><use href="#i-trash" /></svg> Archive record</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

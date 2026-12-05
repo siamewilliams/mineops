@@ -1,0 +1,65 @@
+﻿@model Employee
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="EmployeeNumber" class="form-label">Employee number</label>
+        <input asp-for="EmployeeNumber" class="form-control" placeholder="EMP-001" />
+        <span asp-validation-for="EmployeeNumber" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="FirstName" class="form-label">First name</label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="LastName" class="form-label">Last name</label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="JobTitle" class="form-label">Job title</label>
+        <input asp-for="JobTitle" class="form-control" />
+        <span asp-validation-for="JobTitle" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Department" class="form-label">Department</label>
+        <select asp-for="Department" class="form-select">
+            <option value="">Select department</option>
+            @foreach (var item in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Departments)
+            {
+                <option value="@item.Value" selected="@(item.Value == Model.Department)">@item.Text</option>
+            }
+        </select>
+        <span asp-validation-for="Department" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Hire date</label>
+        <input class="form-control" type="date" name="HireDate" value="@Model.HireDate.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="HireDate" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Email" class="form-label">Email</label>
+        <input asp-for="Email" class="form-control" type="email" />
+        <span asp-validation-for="Email" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Phone" class="form-label">Phone</label>
+        <input asp-for="Phone" class="form-control" />
+        <span asp-validation-for="Phone" class="field-error"></span>
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+        <div class="form-check mb-2">
+            <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+            <label asp-for="IsActive" class="form-check-label">Active employee</label>
+        </div>
+    </div>
+    <div class="col-12">
+        <label asp-for="Notes" class="form-label">Notes</label>
+        <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Notes" class="field-error"></span>
+    </div>
+</div>
+@if (Model.RowVersion.Length > 0)
+{
+    <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
+}

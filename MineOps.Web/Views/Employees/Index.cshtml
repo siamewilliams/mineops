@@ -1,0 +1,91 @@
+﻿@model PagedResult<Employee>
+@{
+    ViewData["Title"] = "Employees";
+}
+<div class="page-header">
+    <div>
+        <h2>Employees</h2>
+        <p>Manage operators, supervisors and site personnel.</p>
+    </div>
+    <div class="page-actions">
+        @if (User.IsInRole("Admin") || User.IsInRole("Supervisor"))
+        {
+            <a asp-action="Create" class="btn btn-warning"><svg class="icon"><use href="#i-plus" /></svg> New employee</a>
+        }
+    </div>
+</div>
+
+<form method="get" class="card filter-bar">
+    <div class="field">
+        <label class="form-label">Search</label>
+        <input type="search" name="search" value="@ViewBag.Search" class="form-control" placeholder="Number, name or job title" />
+    </div>
+    <div class="field">
+        <label class="form-label">Department</label>
+        <select name="department" class="form-select">
+            <option value="">All departments</option>
+            @foreach (var item in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Departments)
+            {
+                <option value="@item.Value" selected="@(item.Value == (string?)ViewBag.Department)">@item.Text</option>
+            }
+        </select>
+    </div>
+    <div class="field">
+        <label class="form-label">Status</label>
+        <select name="active" class="form-select">
+            <option value="">All</option>
+            <option value="true" selected="@(ViewBag.Active is bool b1 && b1)">Active</option>
+            <option value="false" selected="@(ViewBag.Active is bool b2 && !b2)">Inactive</option>
+        </select>
+    </div>
+    <div class="field actions">
+        <button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-search" /></svg> Filter</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+    </div>
+</form>
+
+<div class="card table-panel">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Name</th>
+                    <th>Job title</th>
+                    <th>Department</th>
+                    <th>Contact</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td><strong>@item.EmployeeNumber</strong></td>
+                        <td>@item.FullName</td>
+                        <td>@item.JobTitle</td>
+                        <td>@item.Department</td>
+                        <td><div>@(item.Email ?? "—")</div><div class="text-muted small">@(item.Phone ?? "")</div></td>
+                        <td><span class="badge-soft @(item.IsActive ? "good" : "muted")">@(item.IsActive ? "Active" : "Inactive")</span></td>
+                        <td>
+                            <div class="table-actions">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="icon-btn" title="Details" aria-label="View details"><svg class="icon" aria-hidden="true"><use href="#i-eye" /></svg></a>
+                                @if (User.IsInRole("Admin") || User.IsInRole("Supervisor"))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="icon-btn" title="Edit" aria-label="Edit"><svg class="icon" aria-hidden="true"><use href="#i-edit" /></svg></a>
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="icon-btn danger" title="Archive" aria-label="Archive"><svg class="icon" aria-hidden="true"><use href="#i-trash" /></svg></a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!Model.Items.Any())
+        {
+            <div class="empty-state"><svg class="icon"><use href="#i-users" /></svg><p>No employees match your filters.</p></div>
+        }
+    </div>
+    <partial name="_Pagination" model="Model" />
+</div>

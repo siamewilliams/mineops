@@ -1,0 +1,73 @@
+﻿@model ReportsViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Reports";
+    var labels = JsonSerializer.Serialize(Model.Data.ProductionTrend.Select(x => x.Label));
+    var tonnes = JsonSerializer.Serialize(Model.Data.ProductionTrend.Select(x => x.Value));
+    var incLabels = JsonSerializer.Serialize(Model.IncidentsBySeverity.Select(x => BaseController.DisplayEnum(Enum.Parse<IncidentSeverity>(x.Label))));
+    var incCounts = JsonSerializer.Serialize(Model.IncidentsBySeverity.Select(x => x.Count));
+}
+<div class="page-header">
+    <div>
+        <h2>Operations reports</h2>
+        <p>Performance summary for @Model.From.ToString("dd MMM yyyy") — @Model.To.ToString("dd MMM yyyy").</p>
+    </div>
+</div>
+
+<form method="get" class="card filter-bar">
+    <div class="field"><label class="form-label">From</label><input type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="field"><label class="form-label">To</label><input type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="field actions"><button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-search" /></svg> Apply</button><a asp-action="Index" class="btn btn-outline-secondary">Last 30 days</a></div>
+</form>
+
+<div class="kpi-grid">
+    <div class="card kpi-card"><div class="kpi-icon good"><svg class="icon"><use href="#i-chart" /></svg></div><div><span class="kpi-label">Tonnes (period)</span><strong class="kpi-value">@Model.Data.TonnesThisMonth.ToString("N0")</strong></div></div>
+    <div class="card kpi-card"><div class="kpi-icon warn"><svg class="icon"><use href="#i-shield" /></svg></div><div><span class="kpi-label">Incidents (period)</span><strong class="kpi-value">@Model.IncidentsBySeverity.Sum(x => x.Count)</strong></div></div>
+    <div class="card kpi-card"><div class="kpi-icon gold"><svg class="icon"><use href="#i-wrench" /></svg></div><div><span class="kpi-label">Maintenance cost</span><strong class="kpi-value">@Model.MaintenanceByType.Sum(x => x.Value).ToString("C0")</strong></div></div>
+    <div class="card kpi-card"><div class="kpi-icon"><svg class="icon"><use href="#i-activity" /></svg></div><div><span class="kpi-label">Avg ore grade</span><strong class="kpi-value">@Model.Data.AverageOreGrade.ToString("N2")%</strong></div></div>
+</div>
+
+<div class="chart-grid">
+    <div class="card chart-card"><div class="card-header">Production trend <small>tonnes per day</small></div><div class="card-body chart-wrap"><canvas id="rProd"></canvas></div></div>
+    <div class="card chart-card"><div class="card-header">Incidents by severity</div><div class="card-body chart-wrap donut"><canvas id="rInc"></canvas></div></div>
+</div>
+
+<div class="section-grid">
+    <div class="card">
+        <div class="card-header">Production by equipment</div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Equipment</th><th class="text-end">Tonnes</th><th class="text-end">Avg grade %</th><th class="text-end">Records</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.ProductionByEquipment)
+                    {
+                        <tr><td>@r.Label</td><td class="text-end">@r.Value.ToString("N1")</td><td class="text-end">@r.Secondary.ToString("N2")</td><td class="text-end">@r.Count</td></tr>
+                    }
+                </tbody>
+            </table>
+            @if (!Model.ProductionByEquipment.Any()) { <div class="empty-state"><p>No production in this period.</p></div> }
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Maintenance by type</div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Type</th><th class="text-end">Jobs</th><th class="text-end">Cost</th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.MaintenanceByType)
+                    {
+                        <tr><td>@BaseController.DisplayEnum(Enum.Parse<MaintenanceType>(r.Label))</td><td class="text-end">@r.Count</td><td class="text-end">@r.Value.ToString("C0")</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script>
+        new Chart(document.getElementById('rProd'),{type:'line',data:{labels:@Html.Raw(labels),datasets:[{label:'Tonnes',data:@Html.Raw(tonnes),borderColor:'#2f6fed',backgroundColor:'rgba(47,111,237,.12)',fill:true,tension:.35,pointRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,grid:{color:'#edf1f7'}}}}});
+        new Chart(document.getElementById('rInc'),{type:'doughnut',data:{labels:@Html.Raw(incLabels),datasets:[{data:@Html.Raw(incCounts),backgroundColor:['#198754','#d8a12b','#fd7e14','#dc3545'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,usePointStyle:true}}}}});
+    </script>
+}

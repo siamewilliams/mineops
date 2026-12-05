@@ -1,0 +1,40 @@
+﻿@model AuditLogEntry
+@{
+    ViewData["Title"] = "Audit entry";
+    string Pretty(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return "—";
+        try { return System.Text.Json.JsonSerializer.Serialize(System.Text.Json.JsonSerializer.Deserialize<object>(json), new System.Text.Json.JsonSerializerOptions { WriteIndented = true }); }
+        catch { return json; }
+    }
+}
+<div class="page-header">
+    <div>
+        <h2>Audit entry</h2>
+        <p>@Model.Action @Model.EntityType · @Model.TimestampUtc.ToString("dd MMM yyyy HH:mm:ss") UTC</p>
+    </div>
+    <div class="page-actions"><a asp-action="Index" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-left" /></svg> Back to log</a></div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">Summary</div>
+    <div class="detail-grid">
+        <div class="detail-item"><span>Action</span><strong>@Model.Action</strong></div>
+        <div class="detail-item"><span>Entity</span><strong>@Model.EntityType</strong></div>
+        <div class="detail-item"><span>Entity ID</span><strong style="word-break:break-all">@Model.EntityId</strong></div>
+        <div class="detail-item"><span>User</span><strong>@(Model.UserName ?? "system")</strong></div>
+        <div class="detail-item"><span>IP address</span><strong>@(Model.IpAddress ?? "—")</strong></div>
+        <div class="detail-item"><span>Timestamp (UTC)</span><strong>@Model.TimestampUtc.ToString("yyyy-MM-dd HH:mm:ss")</strong></div>
+    </div>
+</div>
+
+<div class="section-grid">
+    <div class="card">
+        <div class="card-header">Before</div>
+        <div class="card-body"><pre class="json-block mb-0">@Pretty(Model.BeforeJson)</pre></div>
+    </div>
+    <div class="card">
+        <div class="card-header">After</div>
+        <div class="card-body"><pre class="json-block mb-0">@Pretty(Model.AfterJson)</pre></div>
+    </div>
+</div>

@@ -1,0 +1,20 @@
+C:\dev\mineops\MineOps.Infrastructure\obj\Debug\net8.0\MineOps.Infrastructure.csproj.AssemblyReference.cache
+C:\dev\mineops\MineOps.Infrastructure\obj\Debug\net8.0\MineOps.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+C:\dev\mineops\MineOps.Infrastructure\obj\Debug\net8.0\MineOps.Infrastructure.AssemblyInfoInputs.cache
+C:\dev\mineops\MineOps.Infrastructure\obj\Debug\net8.0\MineOps.Infrastructure.AssemblyInfo.cs
+C:\dev\mineops\MineOps.Infrastructure\obj\Debug\net8.0\MineOps.Infrastructure.csproj.CoreCompileInputs.cache
+C:\dev\mineops\MineOps.Infrastructure\bin\Debug\net8.0\MineOps.Infrastructure.deps.json
+C:\dev\mineops\MineOps.Infrastructure\bin\Debug\net8.0\MineOps.Infrastructure.dll
+C:\dev\mineops\MineOps.Infrastructure\bin\Debug\net8.0\MineOps.Infrastructure.pdb
+C:\dev\mineops\MineOps.Infrastructure\bin\Debug\net8.0\MineOps.Application.dll
+C:\dev\mineops\MineOps.Infrastructure\bin\Debug\net8.0\MineOps.Domain.dll
+C:\dev\mineops\MineOps.Infrastructure\bin\Debug\net8.0\MineOps.Application.pdb
+C:\dev\mineops\MineOps.Infrastructure\bin\Debug\net8.0\MineOps.Domain.pdb
+C:\dev\mineops\MineOps.Infrastructure\obj\Debug\net8.0\MineOps..0EFC09BE.Up2Date
+C:\dev\mineops\MineOps.Infrastructure\obj\Debug\net8.0\MineOps.Infrastructure.dll
+C:\dev\mineops\MineOps.Infrastructure\obj\Debug\net8.0\refint\MineOps.Infrastructure.dll
+C:\dev\mineops\MineOps.Infrastructure\obj\Debug\net8.0\MineOps.Infrastructure.pdb
+C:\dev\mineops\MineOps.Infrastructure\obj\Debug\net8.0\ref\MineOps.Infrastructure.dll
+C:\Users\siame williams\AppData\Local\Temp\opencode\mineops-build\MineOps.Infrastructure.deps.json
+C:\Users\siame williams\AppData\Local\Temp\opencode\mineops-build\MineOps.Infrastructure.dll
+C:\Users\siame williams\AppData\Local\Temp\opencode\mineops-build\MineOps.Infrastructure.pdb

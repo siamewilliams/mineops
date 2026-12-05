@@ -1,0 +1,77 @@
+﻿@model MineOps.Web.Controllers.LoginViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in - MineOps</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="login-page">
+        <section class="login-art">
+            <div class="brand">
+                <span class="brand-mark">M</span>
+                <span class="brand-text"><strong>MineOps</strong><small>Operations Platform</small></span>
+            </div>
+            <div>
+                <span class="topbar-kicker" style="color:#d8a12b">Offline-first operations</span>
+                <h1>Every shift recorded. Every site connected.</h1>
+                <p>Capture equipment, production, safety and maintenance data at the pit — even when the network is down. MineOps syncs to HQ automatically when connectivity returns.</p>
+            </div>
+            <div class="login-features">
+                <div class="login-feature"><strong>Local-first SQLite</strong><span class="ms-auto badge-soft gold">Always available</span></div>
+                <div class="login-feature"><strong>Queue-based HQ sync</strong><span class="ms-auto badge-soft info">Automatic</span></div>
+                <div class="login-feature"><strong>Role-based access</strong><span class="ms-auto badge-soft good">Secure</span></div>
+            </div>
+        </section>
+
+        <section class="login-panel">
+            <div class="card login-card">
+                <span class="topbar-kicker">Welcome back</span>
+                <h2>Sign in to MineOps</h2>
+                <p class="text-muted mb-4">Use your operations account to continue.</p>
+
+                <form asp-controller="Account" asp-action="Login" method="post">
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Email address</label>
+                        <input asp-for="Email" class="form-control" type="email" autocomplete="username" placeholder="name@mineops.local" autofocus />
+                        <span asp-validation-for="Email" class="field-error"></span>
+                    </div>
+
+                    <div class="mb-2">
+                        <label asp-for="Password" class="form-label">Password</label>
+                        <input asp-for="Password" class="form-control" type="password" autocomplete="current-password" placeholder="Enter your password" />
+                        <span asp-validation-for="Password" class="field-error"></span>
+                    </div>
+
+                    <div class="form-check mt-3">
+                        <input asp-for="RememberMe" class="form-check-input" type="checkbox" />
+                        <label asp-for="RememberMe" class="form-check-label">Keep me signed in</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-4">Sign in</button>
+                </form>
+
+                <environment include="Development">
+                    <div class="login-hint">
+                        <strong>Demo accounts (Development only)</strong><br />
+                        admin@mineops.local — Admin@123<br />
+                        operator@mineops.local — Operator@123<br />
+                        viewer@mineops.local — Viewer@123
+                    </div>
+                </environment>
+            </div>
+        </section>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

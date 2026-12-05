@@ -1,0 +1,90 @@
+﻿@model SyncDashboardData
+@{
+    ViewData["Title"] = "Sync Status";
+    string Badge(SyncStatus s) => s switch { SyncStatus.Pending => "warn", SyncStatus.InProgress => "info", SyncStatus.Completed => "good", SyncStatus.Failed => "bad", SyncStatus.Conflict => "bad", _ => "muted" };
+    var canResolve = User.IsInRole("Admin") || User.IsInRole("Supervisor");
+}
+<div class="page-header">
+    <div>
+        <h2>Sync status</h2>
+        <p>Local changes are queued in SQLite and pushed to HQ when connectivity is available.</p>
+    </div>
+    <div class="page-actions">
+        @if (User.IsInRole("Admin") || User.IsInRole("Supervisor") || User.IsInRole("Operator"))
+        {
+            <form asp-action="SyncNow" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-warning" data-confirm="Run sync now? This will push pending items to HQ."><svg class="icon" aria-hidden="true"><use href="#i-refresh" /></svg> Sync now</button>
+            </form>
+        }
+        @if (User.IsInRole("Admin") || User.IsInRole("Supervisor"))
+        {
+            <form asp-action="RetryFailed" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-secondary"><svg class="icon" aria-hidden="true"><use href="#i-refresh" /></svg> Retry failed</button>
+            </form>
+            <form asp-action="PurgeCompleted" method="post" class="d-inline">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-secondary" data-confirm="Remove completed sync items from the local queue?">Purge completed</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="card kpi-card"><div class="kpi-icon @(Model.IsOnline ? "good" : "bad")"><svg class="icon"><use href="#i-activity" /></svg></div><div><span class="kpi-label">HQ connection</span><strong class="kpi-value">@(Model.IsOnline ? "Online" : "Offline")</strong><span class="kpi-note">@(Model.IsOnline ? "Remote reachable" : "Working locally")</span></div></div>
+    <div class="card kpi-card"><div class="kpi-icon warn"><svg class="icon"><use href="#i-clock" /></svg></div><div><span class="kpi-label">Pending</span><strong class="kpi-value">@Model.PendingCount</strong><span class="kpi-note">Waiting to sync</span></div></div>
+    <div class="card kpi-card"><div class="kpi-icon good"><svg class="icon"><use href="#i-check" /></svg></div><div><span class="kpi-label">Completed</span><strong class="kpi-value">@Model.CompletedCount</strong><span class="kpi-note">Last: @(Model.LastSyncedAtUtc?.ToString("dd MMM HH:mm") ?? "never") UTC</span></div></div>
+    <div class="card kpi-card"><div class="kpi-icon @(Model.FailedCount > 0 ? "bad" : "")"><svg class="icon"><use href="#i-alert" /></svg></div><div><span class="kpi-label">Failed</span><strong class="kpi-value">@Model.FailedCount</strong><span class="kpi-note">@(Model.FailedCount > 0 ? "Needs attention" : "No errors")</span></div></div>
+    <div class="card kpi-card"><div class="kpi-icon @(Model.ConflictCount > 0 ? "bad" : "")"><svg class="icon"><use href="#i-alert" /></svg></div><div><span class="kpi-label">Conflicts</span><strong class="kpi-value">@Model.ConflictCount</strong><span class="kpi-note">@(Model.ConflictCount > 0 ? "Choose a version" : "None")</span></div></div>
+</div>
+
+<div class="card table-panel">
+    <div class="card-header">Recent queue items</div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Entity</th><th>Operation</th><th>Status</th><th>Attempts</th><th>Queued (UTC)</th><th>Next retry (UTC)</th><th>Error</th><th>Resolve</th></tr></thead>
+            <tbody>
+                @foreach (var item in Model.RecentItems)
+                {
+                    <tr>
+                        <td><strong>@item.EntityType</strong><div class="text-muted small">@item.EntityId</div></td>
+                        <td>@BaseController.DisplayEnum(item.Operation)</td>
+                        <td><span class="badge-soft @Badge(item.Status)">@BaseController.DisplayEnum(item.Status)</span></td>
+                        <td>@item.Attempts</td>
+                        <td>@item.CreatedAtUtc.ToString("dd MMM HH:mm:ss")</td>
+                        <td>@(item.NextRetryAtUtc?.ToString("dd MMM HH:mm:ss") ?? "—")</td>
+                        <td class="text-muted small" style="max-width:320px;white-space:normal">@(item.Error ?? "—")</td>
+                        <td>
+                            @if (item.Status == SyncStatus.Conflict && canResolve)
+                            {
+                                <div class="d-flex gap-1">
+                                    <form asp-action="ResolveConflict" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="keepLocal" value="false" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">Keep HQ</button>
+                                    </form>
+                                    <form asp-action="ResolveConflict" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="keepLocal" value="true" />
+                                        <button type="submit" class="btn btn-sm btn-warning">Keep mine</button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!Model.RecentItems.Any())
+        {
+            <div class="empty-state"><svg class="icon"><use href="#i-refresh" /></svg><p>No sync items yet. Changes you make will appear here.</p></div>
+        }
+    </div>
+</div>

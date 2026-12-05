@@ -1,0 +1,67 @@
+@model ProductionRecord
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <label class="form-label">Production date</label>
+        <input class="form-control" type="date" name="Date" value="@Model.Date.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Date" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Shift" class="form-label">Shift</label>
+        <select asp-for="Shift" asp-items="ViewBag.Shifts" class="form-select"></select>
+        <span asp-validation-for="Shift" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="OreType" class="form-label">Ore type</label>
+        <input asp-for="OreType" class="form-control" placeholder="Copper Sulphide" />
+        <span asp-validation-for="OreType" class="field-error"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="EquipmentId" class="form-label">Equipment</label>
+        <select asp-for="EquipmentId" class="form-select">
+            <option value="">Select equipment</option>
+            @foreach (var item in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Equipment)
+            {
+                <option value="@item.Value" selected="@(item.Value == Model.EquipmentId.ToString())">@item.Text</option>
+            }
+        </select>
+        <span asp-validation-for="EquipmentId" class="field-error"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="EmployeeId" class="form-label">Operator</label>
+        <select asp-for="EmployeeId" class="form-select">
+            <option value="">Unassigned</option>
+            @foreach (var item in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Employees)
+            {
+                <option value="@item.Value" selected="@(item.Value == Model.EmployeeId?.ToString())">@item.Text</option>
+            }
+        </select>
+        <span asp-validation-for="EmployeeId" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Tonnes" class="form-label">Tonnes mined</label>
+        <input asp-for="Tonnes" class="form-control" type="number" step="0.001" min="0" />
+        <span asp-validation-for="Tonnes" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="TargetTonnes" class="form-label">Target tonnes</label>
+        <input asp-for="TargetTonnes" class="form-control" type="number" step="0.001" min="0" />
+        <span asp-validation-for="TargetTonnes" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="OreGrade" class="form-label">Ore grade (%)</label>
+        <input asp-for="OreGrade" class="form-control" type="number" step="0.001" min="0" max="100" />
+        <span asp-validation-for="OreGrade" class="field-error"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Notes" class="form-label">Notes</label>
+        <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Notes" class="field-error"></span>
+    </div>
+</div>
+
+@if (Model.RowVersion.Length > 0)
+{
+    <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
+}

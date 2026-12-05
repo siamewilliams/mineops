@@ -1,0 +1,35 @@
+﻿@model Employee
+@{ ViewData["Title"] = Model.FullName; }
+<div class="page-header">
+    <div>
+        <h2>@Model.FullName</h2>
+        <p>@Model.EmployeeNumber · @Model.JobTitle</p>
+    </div>
+    <div class="page-actions">
+        @if (User.IsInRole("Admin") || User.IsInRole("Supervisor"))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-edit" /></svg> Edit</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-left" /></svg> Back to list</a>
+    </div>
+</div>
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Employee details</span>
+        <span class="badge-soft @(Model.IsActive ? "good" : "muted")">@(Model.IsActive ? "Active" : "Inactive")</span>
+    </div>
+    <div class="detail-grid">
+        <div class="detail-item"><span>Employee number</span><strong>@Model.EmployeeNumber</strong></div>
+        <div class="detail-item"><span>Department</span><strong>@Model.Department</strong></div>
+        <div class="detail-item"><span>Job title</span><strong>@Model.JobTitle</strong></div>
+        <div class="detail-item"><span>Email</span><strong>@(Model.Email ?? "—")</strong></div>
+        <div class="detail-item"><span>Phone</span><strong>@(Model.Phone ?? "—")</strong></div>
+        <div class="detail-item"><span>Hire date</span><strong>@Model.HireDate.ToString("dd MMM yyyy")</strong></div>
+        <div class="detail-item"><span>Created</span><strong>@Model.CreatedAtUtc.ToString("dd MMM yyyy")</strong></div>
+        <div class="detail-item"><span>Updated</span><strong>@(Model.UpdatedAtUtc?.ToString("dd MMM yyyy HH:mm") ?? "—")</strong></div>
+    </div>
+</div>
+@if (!string.IsNullOrWhiteSpace(Model.Notes))
+{
+    <div class="card mt-3"><div class="card-header">Notes</div><div class="card-body"><p class="mb-0" style="white-space:pre-wrap">@Model.Notes</p></div></div>
+}

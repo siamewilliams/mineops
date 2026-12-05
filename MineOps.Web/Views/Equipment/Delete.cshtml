@@ -1,0 +1,16 @@
+﻿@model Equipment
+@{
+    ViewData["Title"] = "Archive equipment";
+}
+<div class="card" style="max-width:620px">
+    <div class="card-header text-danger">Confirm archive</div>
+    <div class="card-body">
+        <p>Archive <strong>@Model.Code â€” @Model.Name</strong>?</p>
+        <p class="text-muted">The record will disappear from active lists but remain in the audit trail and sync to HQ as a deletion.</p>
+        <form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger"><svg class="icon"><use href="#i-trash" /></svg> Archive equipment</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+

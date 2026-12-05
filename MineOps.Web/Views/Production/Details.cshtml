@@ -1,0 +1,44 @@
+﻿@model ProductionRecord
+@{
+    ViewData["Title"] = "Production details";
+    var positive = Model.TargetVariance >= 0;
+}
+<div class="page-header">
+    <div>
+        <h2>@Model.Tonnes.ToString("N1") tonnes</h2>
+        <p>@Model.Date.ToString("dd MMM yyyy") Â· @Model.Shift shift</p>
+    </div>
+    <div class="page-actions">
+        @if (User.IsInRole("Admin") || User.IsInRole("Supervisor") || User.IsInRole("Operator"))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-edit" /></svg> Edit</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-left" /></svg> Back to list</a>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Record details</span>
+        <span class="badge-soft @(positive ? "good" : "bad")">@Model.TargetAttainment% of target</span>
+    </div>
+    <div class="detail-grid">
+        <div class="detail-item"><span>Equipment</span><strong>@Model.Equipment.Code Â· @Model.Equipment.Name</strong></div>
+        <div class="detail-item"><span>Operator</span><strong>@(Model.Employee?.FullName ?? "Unassigned")</strong></div>
+        <div class="detail-item"><span>Ore type</span><strong>@Model.OreType</strong></div>
+        <div class="detail-item"><span>Tonnes mined</span><strong>@Model.Tonnes.ToString("N3")</strong></div>
+        <div class="detail-item"><span>Target tonnes</span><strong>@Model.TargetTonnes.ToString("N3")</strong></div>
+        <div class="detail-item"><span>Variance</span><strong>@(positive ? "+" : "")@Model.TargetVariance.ToString("N3") t</strong></div>
+        <div class="detail-item"><span>Ore grade</span><strong>@Model.OreGrade.ToString("N2")%</strong></div>
+        <div class="detail-item"><span>Created by</span><strong>@(Model.CreatedBy ?? "â€”")</strong></div>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Notes))
+{
+    <div class="card">
+        <div class="card-header">Notes</div>
+        <div class="card-body"><p class="mb-0">@Model.Notes</p></div>
+    </div>
+}
+

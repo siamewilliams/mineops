@@ -1,0 +1,79 @@
+@model Incident
+<div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="Reference" class="form-label">Reference</label>
+        <input asp-for="Reference" class="form-control" readonly="@(Model.Reference != null)" />
+        <span asp-validation-for="Reference" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Occurred at (UTC)</label>
+        <input class="form-control" type="datetime-local" name="OccurredAtUtc" value="@Model.OccurredAtUtc.ToString("yyyy-MM-ddTHH:mm")" />
+        <span asp-validation-for="OccurredAtUtc" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Severity" class="form-label">Severity</label>
+        <select asp-for="Severity" asp-items="ViewBag.Severities" class="form-select"></select>
+        <span asp-validation-for="Severity" class="field-error"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Title" class="form-label">Title</label>
+        <input asp-for="Title" class="form-control" placeholder="Brief description of the incident" />
+        <span asp-validation-for="Title" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Status" class="form-label">Status</label>
+        <select asp-for="Status" asp-items="ViewBag.Statuses" class="form-select"></select>
+        <span asp-validation-for="Status" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Location" class="form-label">Location</label>
+        <input asp-for="Location" class="form-control" placeholder="Pit A, Bench 12" />
+        <span asp-validation-for="Location" class="field-error"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="EquipmentId" class="form-label">Equipment involved</label>
+        <select asp-for="EquipmentId" class="form-select">
+            <option value="">None</option>
+            @foreach (var item in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Equipment)
+            {
+                <option value="@item.Value" selected="@(item.Value == Model.EquipmentId?.ToString())">@item.Text</option>
+            }
+        </select>
+        <span asp-validation-for="EquipmentId" class="field-error"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ReportedById" class="form-label">Reported by</label>
+        <select asp-for="ReportedById" class="form-select">
+            <option value="">Unknown</option>
+            @foreach (var item in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Employees)
+            {
+                <option value="@item.Value" selected="@(item.Value == Model.ReportedById?.ToString())">@item.Text</option>
+            }
+        </select>
+        <span asp-validation-for="ReportedById" class="field-error"></span>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Photo / document</label>
+        <input class="form-control" type="file" name="Photo" accept=".jpg,.jpeg,.png,.pdf" />
+        <div class="form-text">JPG, PNG or PDF up to 5 MB.</div>
+        <span class="field-error">@Html.ValidationMessage("Photo")</span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Description" class="form-label">Description</label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="field-error"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Resolution" class="form-label">Resolution</label>
+        <textarea asp-for="Resolution" class="form-control" rows="3" placeholder="Required when status is Resolved or Closed"></textarea>
+        <span asp-validation-for="Resolution" class="field-error"></span>
+    </div>
+</div>
+
+<input type="hidden" name="PhotoPath" value="@Model.PhotoPath" />
+@if (Model.RowVersion.Length > 0)
+{
+    <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.RowVersion)" />
+}

@@ -1,0 +1,20 @@
+@model ProductionRecord
+@{
+    ViewData["Title"] = "Log production";
+}
+<div class="card">
+    <div class="card-header">Record production for a shift</div>
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <partial name="_Form" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-check" /></svg> Save record</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

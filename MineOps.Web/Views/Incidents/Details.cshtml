@@ -1,0 +1,69 @@
+﻿@model Incident
+@{
+    ViewData["Title"] = Model.Reference;
+    string SeverityBadge(IncidentSeverity severity) => severity switch
+    {
+        IncidentSeverity.Critical => "bad",
+        IncidentSeverity.High => "warn",
+        IncidentSeverity.Medium => "gold",
+        _ => "info"
+    };
+    string StatusBadge(IncidentStatus status) => status switch
+    {
+        IncidentStatus.Open => "bad",
+        IncidentStatus.UnderInvestigation => "warn",
+        IncidentStatus.Resolved => "good",
+        _ => "info"
+    };
+}
+<div class="page-header">
+    <div>
+        <h2>@Model.Title</h2>
+        <p>@Model.Reference Â· @Model.OccurredAtUtc.ToString("dd MMM yyyy HH:mm") UTC</p>
+    </div>
+    <div class="page-actions">
+        @if (User.IsInRole("Admin") || User.IsInRole("Supervisor") || User.IsInRole("SafetyOfficer"))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-edit" /></svg> Edit / resolve</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-left" /></svg> Back to list</a>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header d-flex gap-2 align-items-center">
+        <span class="badge-soft @SeverityBadge(Model.Severity)">@BaseController.DisplayEnum(Model.Severity) severity</span>
+        <span class="badge-soft @StatusBadge(Model.Status)">@Model.Status</span>
+    </div>
+    <div class="detail-grid">
+        <div class="detail-item"><span>Location</span><strong>@(Model.Location ?? "â€”")</strong></div>
+        <div class="detail-item"><span>Equipment</span><strong>@(Model.Equipment?.Name ?? "â€”")</strong></div>
+        <div class="detail-item"><span>Reported by</span><strong>@(Model.ReportedBy?.FullName ?? "â€”")</strong></div>
+        <div class="detail-item"><span>Resolved by</span><strong>@(Model.ResolvedBy ?? "â€”")</strong></div>
+        <div class="detail-item"><span>Resolved at</span><strong>@(Model.ResolvedAtUtc?.ToString("dd MMM yyyy HH:mm") ?? "â€”")</strong></div>
+        <div class="detail-item"><span>Created by</span><strong>@(Model.CreatedBy ?? "â€”")</strong></div>
+    </div>
+</div>
+
+<div class="section-grid">
+    <div class="card">
+        <div class="card-header">Description</div>
+        <div class="card-body"><p class="mb-0">@Model.Description</p></div>
+    </div>
+    <div class="card">
+        <div class="card-header">Resolution</div>
+        <div class="card-body"><p class="mb-0">@(string.IsNullOrWhiteSpace(Model.Resolution) ? "No resolution recorded yet." : Model.Resolution)</p></div>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
+{
+    <div class="card mt-3">
+        <div class="card-header">Attachment</div>
+        <div class="card-body">
+            <a href="@Model.PhotoPath" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-file" /></svg> Open attachment</a>
+        </div>
+    </div>
+}
+
+

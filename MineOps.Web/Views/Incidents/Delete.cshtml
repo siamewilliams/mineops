@@ -1,0 +1,16 @@
+﻿@model Incident
+@{
+    ViewData["Title"] = "Archive incident";
+}
+<div class="card" style="max-width:620px">
+    <div class="card-header text-danger">Confirm archive</div>
+    <div class="card-body">
+        <p>Archive incident <strong>@Model.Reference â€” @Model.Title</strong>?</p>
+        <p class="text-muted">The incident will remain in the audit trail and sync to HQ as a deletion.</p>
+        <form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-danger"><svg class="icon"><use href="#i-trash" /></svg> Archive incident</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+

@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="MineOps.Application/MineOps.Application.csproj" />
+  <Project Path="MineOps.Domain/MineOps.Domain.csproj" />
+  <Project Path="MineOps.Infrastructure/MineOps.Infrastructure.csproj" />
+  <Project Path="MineOps.Tests/MineOps.Tests.csproj" />
+  <Project Path="MineOps.Web/MineOps.Web.csproj" />
+</Solution>

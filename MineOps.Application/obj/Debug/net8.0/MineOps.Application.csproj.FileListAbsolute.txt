@@ -1,0 +1,18 @@
+C:\dev\mineops\MineOps.Application\bin\Debug\net8.0\MineOps.Application.deps.json
+C:\dev\mineops\MineOps.Application\bin\Debug\net8.0\MineOps.Application.dll
+C:\dev\mineops\MineOps.Application\bin\Debug\net8.0\MineOps.Application.pdb
+C:\dev\mineops\MineOps.Application\bin\Debug\net8.0\MineOps.Domain.dll
+C:\dev\mineops\MineOps.Application\bin\Debug\net8.0\MineOps.Domain.pdb
+C:\dev\mineops\MineOps.Application\obj\Debug\net8.0\MineOps.Application.csproj.AssemblyReference.cache
+C:\dev\mineops\MineOps.Application\obj\Debug\net8.0\MineOps.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\dev\mineops\MineOps.Application\obj\Debug\net8.0\MineOps.Application.AssemblyInfoInputs.cache
+C:\dev\mineops\MineOps.Application\obj\Debug\net8.0\MineOps.Application.AssemblyInfo.cs
+C:\dev\mineops\MineOps.Application\obj\Debug\net8.0\MineOps.Application.csproj.CoreCompileInputs.cache
+C:\dev\mineops\MineOps.Application\obj\Debug\net8.0\MineOps..CBE9F607.Up2Date
+C:\dev\mineops\MineOps.Application\obj\Debug\net8.0\MineOps.Application.dll
+C:\dev\mineops\MineOps.Application\obj\Debug\net8.0\refint\MineOps.Application.dll
+C:\dev\mineops\MineOps.Application\obj\Debug\net8.0\MineOps.Application.pdb
+C:\dev\mineops\MineOps.Application\obj\Debug\net8.0\ref\MineOps.Application.dll
+C:\Users\siame williams\AppData\Local\Temp\opencode\mineops-build\MineOps.Application.deps.json
+C:\Users\siame williams\AppData\Local\Temp\opencode\mineops-build\MineOps.Application.dll
+C:\Users\siame williams\AppData\Local\Temp\opencode\mineops-build\MineOps.Application.pdb

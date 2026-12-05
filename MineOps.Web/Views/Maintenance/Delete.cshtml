@@ -1,0 +1,14 @@
+﻿@model MaintenanceLog
+@{ ViewData["Title"] = "Archive maintenance log"; }
+<div class="card" style="max-width:620px">
+    <div class="card-header text-danger">Confirm archive</div>
+    <div class="card-body">
+        <p>Archive this maintenance log for <strong>@(Model.Equipment?.Code ?? "equipment")</strong> (@Model.PerformedAtUtc.ToString("dd MMM yyyy"))?</p>
+        <p class="text-muted">The record will be removed from active lists but kept in the audit trail.</p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger"><svg class="icon"><use href="#i-trash" /></svg> Archive log</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

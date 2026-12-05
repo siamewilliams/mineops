@@ -1,0 +1,144 @@
+﻿@using System.Text.Json
+@model DashboardData
+@{
+    ViewData["Title"] = "Dashboard";
+    var labels = JsonSerializer.Serialize(Model.ProductionTrend.Select(x => x.Label));
+    var tonnes = JsonSerializer.Serialize(Model.ProductionTrend.Select(x => x.Value));
+    var statusLabels = JsonSerializer.Serialize(Model.EquipmentStatus.Select(x => BaseController.DisplayEnum(Enum.Parse<EquipmentStatus>(x.Label))));
+    var statusValues = JsonSerializer.Serialize(Model.EquipmentStatus.Select(x => x.Value));
+}
+<div class="page-header">
+    <div>
+        <h2>Operations overview</h2>
+        <p>Live mine-site performance, equipment state and safety signals.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-controller="Reports" asp-action="Index" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-file" /></svg> View reports</a>
+        <a asp-controller="Production" asp-action="Create" class="btn btn-warning"><svg class="icon"><use href="#i-plus" /></svg> Log production</a>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="card kpi-card">
+        <div class="kpi-icon good"><svg class="icon"><use href="#i-chart" /></svg></div>
+        <div><span class="kpi-label">Tonnes today</span><strong class="kpi-value">@Model.TonnesToday.ToString("N1")</strong><span class="kpi-note">@Model.TonnesThisMonth.ToString("N0") t this month</span></div>
+    </div>
+    <div class="card kpi-card">
+        <div class="kpi-icon"><svg class="icon"><use href="#i-truck" /></svg></div>
+        <div><span class="kpi-label">Operational equipment</span><strong class="kpi-value">@Model.ActiveEquipment</strong><span class="kpi-note">@Model.EquipmentInMaintenance in service / down</span></div>
+    </div>
+    <div class="card kpi-card">
+        <div class="kpi-icon @(Model.CriticalIncidents > 0 ? "bad" : "warn")"><svg class="icon"><use href="#i-shield" /></svg></div>
+        <div><span class="kpi-label">Open incidents</span><strong class="kpi-value">@Model.OpenIncidents</strong><span class="kpi-note">@Model.CriticalIncidents critical</span></div>
+    </div>
+    <div class="card kpi-card">
+        <div class="kpi-icon gold"><svg class="icon"><use href="#i-wrench" /></svg></div>
+        <div><span class="kpi-label">Maintenance spend</span><strong class="kpi-value">@Model.MaintenanceCostThisMonth.ToString("C0")</strong><span class="kpi-note">Current month</span></div>
+    </div>
+    <div class="card kpi-card">
+        <div class="kpi-icon good"><svg class="icon"><use href="#i-activity" /></svg></div>
+        <div><span class="kpi-label">Average ore grade</span><strong class="kpi-value">@Model.AverageOreGrade.ToString("N2")%</strong><span class="kpi-note">Current month</span></div>
+    </div>
+    <div class="card kpi-card">
+        <div class="kpi-icon"><svg class="icon"><use href="#i-users" /></svg></div>
+        <div><span class="kpi-label">Active employees</span><strong class="kpi-value">@Model.EmployeesOnShift</strong><span class="kpi-note">Across all departments</span></div>
+    </div>
+</div>
+
+<div class="chart-grid">
+    <div class="card chart-card">
+        <div class="card-header">Production trend <small>last 7 days · tonnes</small></div>
+        <div class="card-body chart-wrap"><canvas id="productionChart"></canvas></div>
+    </div>
+    <div class="card chart-card">
+        <div class="card-header">Equipment status <small>current fleet</small></div>
+        <div class="card-body chart-wrap donut"><canvas id="equipmentChart"></canvas></div>
+    </div>
+</div>
+
+<div class="section-grid">
+    <div class="card">
+        <div class="card-header">Recent activity</div>
+        <div class="card-body">
+            @if (!Model.RecentActivity.Any())
+            {
+                <div class="empty-state"><p>No activity recorded yet.</p></div>
+            }
+            else
+            {
+                <ul class="timeline">
+                    @foreach (var item in Model.RecentActivity)
+                    {
+                        <li class="timeline-item">
+                            <span class="timeline-icon @item.Tone"><svg class="icon"><use href="#i-@item.Icon" /></svg></span>
+                            <div class="timeline-body">
+                                <strong>@item.Title</strong>
+                                <p>@item.Description</p>
+                                <time>@item.TimestampUtc.ToString("dd MMM HH:mm") UTC</time>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">Quick actions</div>
+        <div class="card-body d-grid gap-2">
+            <a asp-controller="Equipment" asp-action="Create" class="btn btn-outline-secondary text-start"><svg class="icon"><use href="#i-truck" /></svg> Register equipment</a>
+            <a asp-controller="Incidents" asp-action="Create" class="btn btn-outline-secondary text-start"><svg class="icon"><use href="#i-shield" /></svg> Report an incident</a>
+            <a asp-controller="Maintenance" asp-action="Create" class="btn btn-outline-secondary text-start"><svg class="icon"><use href="#i-wrench" /></svg> Log maintenance</a>
+            <a asp-controller="Sync" asp-action="Index" class="btn btn-outline-secondary text-start"><svg class="icon"><use href="#i-refresh" /></svg> Check sync status</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script>
+        new Chart(document.getElementById('productionChart'), {
+            type: 'line',
+            data: {
+                labels: @Html.Raw(labels),
+                datasets: [{
+                    label: 'Tonnes',
+                    data: @Html.Raw(tonnes),
+                    borderColor: '#2f6fed',
+                    backgroundColor: 'rgba(47,111,237,.12)',
+                    fill: true,
+                    tension: .35,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#2f6fed'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: '#6b7a90' } },
+                    y: { beginAtZero: true, grid: { color: '#edf1f7' }, ticks: { color: '#6b7a90' } }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('equipmentChart'), {
+            type: 'doughnut',
+            data: {
+                labels: @Html.Raw(statusLabels),
+                datasets: [{
+                    data: @Html.Raw(statusValues),
+                    backgroundColor: ['#198754', '#d8a12b', '#2f6fed', '#dc3545', '#6b7a90'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '68%',
+                plugins: { legend: { position: 'bottom', labels: { color: '#46566e', boxWidth: 10, usePointStyle: true } } }
+            }
+        });
+    </script>
+}
+

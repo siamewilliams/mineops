@@ -1,0 +1,97 @@
+﻿@model PagedResult<MaintenanceLog>
+@{
+    ViewData["Title"] = "Maintenance";
+}
+
+<div class="page-header">
+    <div>
+        <h2>Maintenance logs</h2>
+        <p>Track service work, costs and equipment upkeep.</p>
+    </div>
+    <div class="page-actions">
+        @if (User.IsInRole("Admin") || User.IsInRole("Supervisor") || User.IsInRole("Operator"))
+        {
+            <a asp-action="Create" class="btn btn-warning"><svg class="icon"><use href="#i-plus" /></svg> Log maintenance</a>
+        }
+    </div>
+</div>
+
+<form method="get" class="card filter-bar">
+    <div class="field">
+        <label class="form-label">Search</label>
+        <input type="search" name="search" value="@ViewBag.Search" class="form-control" placeholder="Description, vendor or equipment code" />
+    </div>
+    <div class="field">
+        <label class="form-label">Type</label>
+        <select name="type" class="form-select">
+            <option value="">All types</option>
+            @foreach (var item in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Types)
+            {
+                <option value="@item.Value" selected="@(item.Value == ViewBag.Type?.ToString())">@item.Text</option>
+            }
+        </select>
+    </div>
+    <div class="field">
+        <label class="form-label">Equipment</label>
+        <select name="equipmentId" class="form-select">
+            <option value="">All equipment</option>
+            @foreach (var item in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Equipment)
+            {
+                <option value="@item.Value" selected="@(item.Value == ViewBag.EquipmentId?.ToString())">@item.Text</option>
+            }
+        </select>
+    </div>
+    <div class="field actions">
+        <button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-search" /></svg> Filter</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+    </div>
+</form>
+
+<div class="card table-panel">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Date (UTC)</th>
+                    <th>Equipment</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th class="text-end">Cost</th>
+                    <th>Performed by</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td>@item.PerformedAtUtc.ToString("dd MMM yyyy HH:mm")</td>
+                        <td><strong>@item.Equipment?.Code</strong><div class="text-muted small">@item.Equipment?.Name</div></td>
+                        <td>@MineOps.Web.Controllers.BaseController.DisplayEnum(item.Type)</td>
+                        <td>@(item.Description.Length > 70 ? item.Description.Substring(0, 70) + "…" : item.Description)</td>
+                        <td class="text-end">@item.Cost.ToString("C0")</td>
+                        <td>@(item.PerformedBy ?? "—")</td>
+                        <td>
+                            <div class="table-actions">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="icon-btn" title="Details" aria-label="View details"><svg class="icon"><use href="#i-eye" /></svg></a>
+                                @if (User.IsInRole("Admin") || User.IsInRole("Supervisor") || User.IsInRole("Operator"))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="icon-btn" title="Edit" aria-label="Edit"><svg class="icon"><use href="#i-edit" /></svg></a>
+                                }
+                                @if (User.IsInRole("Admin") || User.IsInRole("Supervisor"))
+                                {
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="icon-btn danger" title="Archive" aria-label="Archive"><svg class="icon"><use href="#i-trash" /></svg></a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!Model.Items.Any())
+        {
+            <div class="empty-state"><svg class="icon"><use href="#i-wrench" /></svg><p>No maintenance logs match your filters.</p></div>
+        }
+    </div>
+    <partial name="_Pagination" model="Model" />
+</div>

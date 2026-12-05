@@ -1,0 +1,12 @@
+@model SiteStatusViewModel
+<div class="status-cluster">
+    <span class="status-pill @(Model.IsOnline ? "online" : "offline")">
+        <span class="status-dot"></span>
+        @(Model.IsOnline ? "Online" : "Offline")
+    </span>
+    <a asp-controller="Sync" asp-action="Index" class="pending-pill" title="Pending sync items">
+        <svg class="icon"><use href="#i-refresh" /></svg>
+        <span>@Model.PendingCount</span>
+        <small>pending</small>
+    </a>
+</div>

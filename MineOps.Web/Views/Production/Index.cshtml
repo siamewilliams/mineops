@@ -1,0 +1,104 @@
+﻿@model PagedResult<ProductionRecord>
+@{
+    ViewData["Title"] = "Production";
+}
+
+<div class="page-header">
+    <div>
+        <h2>Production records</h2>
+        <p>Tonnes, grade and target attainment by shift.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="ExportCsv" asp-route-search="@ViewBag.Search" asp-route-shift="@ViewBag.Shift" asp-route-equipmentId="@ViewBag.EquipmentId" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-download" /></svg> Export CSV</a>
+        @if (User.IsInRole("Admin") || User.IsInRole("Supervisor") || User.IsInRole("Operator"))
+        {
+            <a asp-action="Create" class="btn btn-warning"><svg class="icon"><use href="#i-plus" /></svg> Log production</a>
+        }
+    </div>
+</div>
+
+<form method="get" class="card filter-bar">
+    <div class="field">
+        <label class="form-label">Search</label>
+        <input type="search" name="search" value="@ViewBag.Search" class="form-control" placeholder="Ore type, equipment or notes" />
+    </div>
+    <div class="field">
+        <label class="form-label">Shift</label>
+        <select name="shift" class="form-select">
+            <option value="">All shifts</option>
+            @foreach (var item in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Shifts)
+            {
+                <option value="@item.Value" selected="@(item.Value == ViewBag.Shift?.ToString())">@item.Text</option>
+            }
+        </select>
+    </div>
+    <div class="field">
+        <label class="form-label">Equipment</label>
+        <select name="equipmentId" class="form-select">
+            <option value="">All equipment</option>
+            @foreach (var item in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Equipment)
+            {
+                <option value="@item.Value" selected="@(item.Value == ViewBag.EquipmentId?.ToString())">@item.Text</option>
+            }
+        </select>
+    </div>
+    <div class="field actions">
+        <button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-search" /></svg> Filter</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+    </div>
+</form>
+
+<div class="card table-panel">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Shift</th>
+                    <th>Equipment</th>
+                    <th>Operator</th>
+                    <th>Ore type</th>
+                    <th class="text-end">Tonnes</th>
+                    <th class="text-end">Variance</th>
+                    <th class="text-end">Grade</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    var positive = item.TargetVariance >= 0;
+                    <tr>
+                        <td>@item.Date.ToString("dd MMM yyyy")</td>
+                        <td><span class="badge-soft @(item.Shift == Shift.Night ? "info" : "gold")">@BaseController.DisplayEnum(item.Shift)</span></td>
+                        <td><strong>@item.Equipment.Code</strong><div class="text-muted small">@item.Equipment.Name</div></td>
+                        <td>@(item.Employee?.FullName ?? "Unassigned")</td>
+                        <td>@item.OreType</td>
+                        <td class="text-end"><strong>@item.Tonnes.ToString("N1")</strong></td>
+                        <td class="text-end"><span class="badge-soft @(positive ? "good" : "bad")">@(positive ? "+" : "")@item.TargetVariance.ToString("N1")</span></td>
+                        <td class="text-end">@item.OreGrade.ToString("N2")%</td>
+                        <td>
+                            <div class="table-actions">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="icon-btn" title="Details" aria-label="View details"><svg class="icon" aria-hidden="true"><use href="#i-eye" /></svg></a>
+                                @if (User.IsInRole("Admin") || User.IsInRole("Supervisor") || User.IsInRole("Operator"))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="icon-btn" title="Edit" aria-label="Edit"><svg class="icon" aria-hidden="true"><use href="#i-edit" /></svg></a>
+                                }
+                                @if (User.IsInRole("Admin") || User.IsInRole("Supervisor"))
+                                {
+                                    <a asp-action="Delete" asp-route-id="@item.Id" class="icon-btn danger" title="Archive" aria-label="Archive"><svg class="icon" aria-hidden="true"><use href="#i-trash" /></svg></a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (!Model.Items.Any())
+        {
+            <div class="empty-state"><svg class="icon"><use href="#i-chart" /></svg><p>No production records match your filters.</p></div>
+        }
+    </div>
+    <partial name="_Pagination" model="Model" />
+</div>
+

@@ -1,0 +1,35 @@
+﻿@model MaintenanceLog
+@{
+    ViewData["Title"] = "Maintenance details";
+}
+<div class="page-header">
+    <div>
+        <h2>Maintenance log</h2>
+        <p>@Model.Equipment?.Code — @Model.PerformedAtUtc.ToString("dd MMM yyyy HH:mm") UTC</p>
+    </div>
+    <div class="page-actions">
+        @if (User.IsInRole("Admin") || User.IsInRole("Supervisor") || User.IsInRole("Operator"))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-edit" /></svg> Edit</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-left" /></svg> Back to list</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Work details</span>
+        <span class="badge-soft info">@MineOps.Web.Controllers.BaseController.DisplayEnum(Model.Type)</span>
+    </div>
+    <div class="detail-grid">
+        <div class="detail-item"><span>Equipment</span><strong>@(Model.Equipment is null ? "—" : $"{Model.Equipment.Code} — {Model.Equipment.Name}")</strong></div>
+        <div class="detail-item"><span>Type</span><strong>@MineOps.Web.Controllers.BaseController.DisplayEnum(Model.Type)</strong></div>
+        <div class="detail-item"><span>Performed at (UTC)</span><strong>@Model.PerformedAtUtc.ToString("dd MMM yyyy HH:mm")</strong></div>
+        <div class="detail-item"><span>Cost</span><strong>@Model.Cost.ToString("C2")</strong></div>
+        <div class="detail-item"><span>Operating hours</span><strong>@(Model.OperatingHours?.ToString("N0") ?? "—")</strong></div>
+        <div class="detail-item"><span>Performed by</span><strong>@(Model.PerformedBy ?? "—")</strong></div>
+        <div class="detail-item"><span>Vendor</span><strong>@(Model.Vendor ?? "—")</strong></div>
+        <div class="detail-item"><span>Recorded by</span><strong>@(Model.CreatedBy ?? "—")</strong></div>
+        <div class="detail-item" style="grid-column:1/-1"><span>Description</span><strong style="white-space:pre-wrap">@Model.Description</strong></div>
+    </div>
+</div>

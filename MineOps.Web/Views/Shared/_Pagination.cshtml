@@ -1,0 +1,68 @@
+﻿@model IPagedResult
+@{
+    var parameters = Context.Request.Query
+        .Where(x => !string.Equals(x.Key, "page", StringComparison.OrdinalIgnoreCase))
+        .SelectMany(x => x.Value.Select(value => new KeyValuePair<string, string>(x.Key, value ?? string.Empty)))
+        .ToList();
+
+    string PageUrl(int pageNumber)
+    {
+        var all = parameters.Append(new KeyValuePair<string, string>("page", pageNumber.ToString()));
+        var query = string.Join("&", all.Select(x => $"{Uri.EscapeDataString(x.Key)}={Uri.EscapeDataString(x.Value)}"));
+        return $"{Context.Request.Path}?{query}";
+    }
+}
+
+@if (Model.TotalPages > 1)
+{
+    <div class="pagination-bar">
+        <span>Showing page <strong>@Model.PageNumber</strong> of <strong>@Model.TotalPages</strong> Â· @Model.TotalCount record(s)</span>
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(Model.HasPrevious ? "" : "disabled")">
+                @if (Model.HasPrevious)
+                {
+                    <a class="page-link" href="@PageUrl(Model.PageNumber - 1)" aria-label="Previous page"><svg class="icon" aria-hidden="true"><use href="#i-left" /></svg></a>
+                }
+                else
+                {
+                    <span class="page-link" aria-hidden="true"><svg class="icon"><use href="#i-left" /></svg></span>
+                }
+            </li>
+            @for (var p = 1; p <= Model.TotalPages; p++)
+            {
+                if (p == 1 || p == Model.TotalPages || Math.Abs(p - Model.PageNumber) <= 1)
+                {
+                    <li class="page-item @(p == Model.PageNumber ? "active" : "")">
+                        <a class="page-link" href="@PageUrl(p)">@p</a>
+                    </li>
+                }
+                else if (p == 2 && Model.PageNumber > 3)
+                {
+                    <li class="page-item disabled"><span class="page-link">â€¦</span></li>
+                }
+                else if (p == Model.TotalPages - 1 && Model.PageNumber < Model.TotalPages - 2)
+                {
+                    <li class="page-item disabled"><span class="page-link">â€¦</span></li>
+                }
+            }
+            <li class="page-item @(Model.HasNext ? "" : "disabled")">
+                @if (Model.HasNext)
+                {
+                    <a class="page-link" href="@PageUrl(Model.PageNumber + 1)" aria-label="Next page"><svg class="icon" aria-hidden="true"><use href="#i-right" /></svg></a>
+                }
+                else
+                {
+                    <span class="page-link" aria-hidden="true"><svg class="icon"><use href="#i-right" /></svg></span>
+                }
+            </li>
+        </ul>
+    </div>
+}
+else
+{
+    <div class="pagination-bar">
+        <span>@Model.TotalCount record(s)</span>
+    </div>
+}
+
+

@@ -1,0 +1,55 @@
+﻿@model Equipment
+@{
+    ViewData["Title"] = Model.Code;
+    string Badge(EquipmentStatus status) => status switch
+    {
+        EquipmentStatus.Operational => "good",
+        EquipmentStatus.Maintenance => "warn",
+        EquipmentStatus.Down => "bad",
+        EquipmentStatus.InService => "info",
+        _ => "gold"
+    };
+}
+<div class="page-header">
+    <div>
+        <h2>@Model.Name</h2>
+        <p>@Model.Code Â· registered @Model.CreatedAtUtc.ToString("dd MMM yyyy")</p>
+    </div>
+    <div class="page-actions">
+        @if (User.IsInRole("Admin") || User.IsInRole("Supervisor") || User.IsInRole("Operator"))
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-edit" /></svg> Edit</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-left" /></svg> Back to list</a>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Equipment details</span>
+        <span class="badge-soft @Badge(Model.Status)">@Model.Status</span>
+    </div>
+    <div class="detail-grid">
+        <div class="detail-item"><span>Code</span><strong>@Model.Code</strong></div>
+        <div class="detail-item"><span>Type</span><strong>@Model.Type</strong></div>
+        <div class="detail-item"><span>Manufacturer</span><strong>@(Model.Manufacturer ?? "â€”")</strong></div>
+        <div class="detail-item"><span>Model</span><strong>@(Model.Model ?? "â€”")</strong></div>
+        <div class="detail-item"><span>Year</span><strong>@(Model.Year?.ToString() ?? "â€”")</strong></div>
+        <div class="detail-item"><span>Serial number</span><strong>@(Model.SerialNumber ?? "â€”")</strong></div>
+        <div class="detail-item"><span>Operating hours</span><strong>@Model.OperatingHours.ToString("N2")</strong></div>
+        <div class="detail-item"><span>Location</span><strong>@(Model.Location ?? "â€”")</strong></div>
+        <div class="detail-item"><span>Last service</span><strong>@(Model.LastServiceDate?.ToString("dd MMM yyyy") ?? "â€”")</strong></div>
+        <div class="detail-item"><span>Next service</span><strong>@(Model.NextServiceDate?.ToString("dd MMM yyyy") ?? "â€”")</strong></div>
+        <div class="detail-item"><span>Created by</span><strong>@(Model.CreatedBy ?? "â€”")</strong></div>
+        <div class="detail-item"><span>Updated</span><strong>@(Model.UpdatedAtUtc?.ToString("dd MMM yyyy HH:mm") ?? "â€”")</strong></div>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Notes))
+{
+    <div class="card">
+        <div class="card-header">Notes</div>
+        <div class="card-body"><p class="mb-0">@Model.Notes</p></div>
+    </div>
+}
+
